@@ -1,7 +1,23 @@
-# 用 Cloudflare 白嫖一个自己的机场 —— 零基础完整攻略
+# CFPilot + Cloudflare Pages 免费节点搭建完整攻略（2026 零基础保姆级教程）
 
-> 版本：2026-12-14 ｜ 工具：CFPilot 0.82.0 ｜ 全程花费：**0 元**  
-> 不需要买域名、不需要买服务器、不需要懂任何网络知识。
+[![Tool](https://img.shields.io/badge/CFPilot-0.82.0-blue?style=flat-square)](https://github.com/xmwengxing/CFPilot/releases)
+[![Platform](https://img.shields.io/badge/Cloudflare-Pages%20%2B%20KV-F38020?style=flat-square&logo=cloudflare&logoColor=white)](https://dash.cloudflare.com/sign-up)
+[![Cost](https://img.shields.io/badge/%E5%85%A8%E7%A8%8B%E8%B4%B9%E7%94%A8-0%20%E5%85%83%E5%85%8D%E4%BF%A1%E7%94%A8%E5%8D%A1-22c55e?style=flat-square)](#第-1-章-准备工作)
+[![IP Check](https://img.shields.io/badge/%E5%87%BA%E5%8F%A3%20IP%20%E7%BA%AF%E5%87%80%E5%BA%A6%E6%A3%80%E6%B5%8B-vpsding.com%2Fip-6366f1?style=flat-square)](https://vpsding.com/ip/)
+[![VPS Monitor](https://img.shields.io/badge/%E8%90%BD%E5%9C%B0%20VPS%20%E8%A1%A5%E8%B4%A7%E7%9B%91%E6%8E%A7-vpsding.com-0ea5e9?style=flat-square)](https://vpsding.com/)
+
+> **2026-12 实测可用** ｜ 核心工具：**CFPilot 0.82.0** ｜ 全程花费：**0 元**（无需信用卡、无需买服务器、无需懂编程）  
+> **一句话用 Cloudflare 免费套餐白嫖一个只属于自己的机场/节点**：完整覆盖最小权限 **Cloudflare API Token**、**Pages 一键部署**、**本地优选 IP**、**v2rayN / Clash Verge Rev / FlClash / Shadowrocket 订阅导入**、**DNSHE 免费域名摆脱 `pages.dev` 阻断**，以及 **接独立 VPS 落地解锁 ChatGPT / Claude / Netflix**。
+
+### ⚡ 30 秒核心速览（TL;DR）
+
+| 你关心的问题 | 实测答案 |
+| --- | --- |
+| **总费用与门槛** | **0 元**，无需信用卡、无需买域名或 VPS，一台 Windows / Mac 电脑 + 普通邮箱 20 分钟搞定 |
+| **核心技术栈** | Cloudflare **Pages**（免买域名）+ **Workers KV** + **CFPilot**（支持 VLESS+WS / Trojan / XHTTP） |
+| **支持客户端** | Windows（v2rayN / Clash Verge Rev）、macOS、Android（FlClash / ClashMi / v2rayNG）、iOS（Shadowrocket） |
+| **防阻断加固** | 第 12.5 章手把手教你用 **DNSHE 免费域名（`.cc.cd`）** 托管进 Cloudflare，彻底告别 `pages.dev` SNI 阻断 |
+| **解锁 AI / 流媒体** | 默认 Cloudflare 出口适合日常稳定上网；如需解锁 **ChatGPT / Claude / TikTok / Netflix**，见[第 12.2 章接独立 VPS 落地](#122-接自己的-vps-做落地解决-ai流媒体风控)，搭完可用 [VPS叮 IP 实验室](https://vpsding.com/ip/) 实测纯净度 |
 
 ## 目录
 
@@ -53,7 +69,7 @@
 **你不会得到什么（诚实说明）：**
 
 - 它不是“无限带宽”，免费套餐有请求量上限（第 9 章解释）。
-- 出口是 Cloudflare 的机房 IP，登录 **ChatGPT、Google、Netflix** 这类风控严格的网站，**可能被判定为“机器人”**。这一点付费机场通常做得更好。
+- 出口是 Cloudflare 的机房 IP，登录 **ChatGPT、Claude、Google、Netflix** 这类风控严格的网站，**可能被判定为“机器人”**。搭完后可以用免费的 [VPS叮 32 源 IP 纯净度检测](https://vpsding.com/ip/)（或 [Claude 专属 IP 检测](https://vpsding.com/ip/claude/)）直接看当前出口风险分；如果想彻底解锁 AI/流媒体，见[第 12.2 章接自己的 VPS 做落地](#122-接自己的-vps-做落地解决-ai流媒体风控)。
 - 需要一台电脑偶尔开一下来维护（第 9 章说明，实际很轻松）。
 
 > ⏱️ **预计耗时：20 分钟**（其中 10 分钟是等邮件和网页加载）
@@ -675,10 +691,12 @@ curl.exe --ssl-no-revoke -I https://你的数据面域名.pages.dev
 | 隐私 | 只有 Cloudflare 能看到流量 | 机场方能看到你的账号信息 |
 | 会不会跑路 | 不会（除非 CF 封号） | 会 |
 
-### Q9：ChatGPT / Google 登录不了怎么办？
+### Q9：ChatGPT / Claude / Google 登录不了怎么办？
 
-这是 Cloudflare 出口 IP 的结构性问题（全世界太多人共用）。  
-**解法**：买一台境外 VPS 做“落地出口”，接在这套后面。见第 12 章。
+这是 Cloudflare 出口 IP 的结构性问题（全世界太多人共用，AbuseIPDB 和各大风控库默认按数据中心高风险标记）。
+
+- **先查原因**：打开 [VPS叮 IP 纯净度检测实验室](https://vpsding.com/ip/) 或 [Claude 专属 IP 检测页](https://vpsding.com/ip/claude/)，5 秒就能看到你当前出口 IP 的综合风险分、23 家黑名单命中情况与 Claude / OpenAI / TikTok 适配评级（终端也可直接执行 `curl -sL https://vpsding.com/check`）。
+- **治本解法**：买一台便宜的境外 VPS（推荐原生 IP 或双 ISP 落地鸡）接在这套后面做“落地出口”，详见[第 12.2 章](#122-接自己的-vps-做落地解决-ai流媒体风控)。
 
 ### Q10：安全吗？会不会被监控？
 
@@ -687,6 +705,32 @@ curl.exe --ssl-no-revoke -I https://你的数据面域名.pages.dev
 - Cloudflare 作为出口方，理论上能看到连接元数据
 - 你的客户端软件、这台电脑上的配置文件（含 Token）是明文风险点
 - **务必把 API Token 权限限制在第 4 章那三项**
+
+### Q11：常见错误码速查（`8000119` / `1027` / `1102` / `403` / 全员 `-1`）
+
+| 报错 / 现象 | 真正原因 | 一句话解法 |
+| --- | --- | --- |
+| 部署报 `8000119` | 控制面与数据面被合并进同一项目触发风控 | 用 CFPilot 重新部署，自动拆分为两个独立项目（见 [6.5](#65-部署失败怎么办)） |
+| 访问报 `1027` | 当日免费请求额度（100,000 次/天）用尽 | 关闭 XHTTP 改用 VLESS+WS，UTC 00:00 自动恢复（见 [9.3](#93-免费额度的限制重要别踩)） |
+| 访问报 `1102` | 单次请求超过 10ms CPU 限制 | 减少并发大文件下载，次日自动恢复 |
+| 填 Token 报 `403` | Token 权限错选成「用户」或漏给「编辑」权限 | 回[第 4 章](#第-4-章-创建-api-token最容易错的一步)新建「账户」级 3 项权限 Token |
+| 拉订阅报 `403` | 客户端 UA 未被自动识别 | 订阅链接后拼 `?target=clash` / `?target=base64` / `?target=singbox`（见 [8.5](#85-如果拉订阅报-403)） |
+| 节点全是 `-1` / 超时 | 未做优选、IP 名单过期，或 `pages.dev` 被阻断 | 先关代理重跑[第 7 章优选](#第-7-章-优选-ip让它变快)；若 `curl` 数据面超时则按 [12.5](#125-接入免费域名彻底摆脱-pagesdev最推荐) 绑免费域名 |
+
+### Q12：绑定免费域名时报错 `This operation was aborted` 或一直 `pending` 怎么办？
+
+这是国内环境最常见的两个坑：
+1. **一直 `pending`**：Pages 绑自定义域名不会自动建 DNS，手动在 Cloudflare 补一条指向 `<项目名>.pages.dev` 的 `CNAME` 记录（开启小云朵）即可变 `active`。
+2. **`This operation was aborted`**：CFPilot 预检走 `cloudflare-dns.com` DoH 在国内被阻断，但实际节点已生效；按[第 12.5 章坑二](#125-接入免费域名彻底摆脱-pagesdev最推荐)直接在 KV `CONFIG` 里写入 `"subDomain"` 即可跳过预检。
+
+### Q13：搭完节点或接了落地 VPS 后，怎么检测 IP 纯净度和 Claude / TikTok 解锁？
+
+- **网页一键检测（推荐）**：访问 [VPS叮 IP 实验室（vpsding.com/ip/）](https://vpsding.com/ip/)，聚合 32 路数据源（AbuseIPDB + ProxyCheck + Scamalytics + 23 家 DNSBL + WebRTC/DNS 泄漏），并细分了 [Claude 检测](https://vpsding.com/ip/claude/)、[TikTok 检测](https://vpsding.com/ip/tiktok/)、[黑名单检测](https://vpsding.com/ip/blacklist/) 与 [泄漏检测](https://vpsding.com/ip/leak/)。
+- **命令行一键检测**：无需装依赖，直接在终端或 VPS 上执行：
+  ```bash
+  curl -sL https://vpsding.com/check
+  ```
+  或使用配套开源脚本仓库 [`0xkaka/claude-ip-check`](https://github.com/0xkaka/claude-ip-check)。
 
 ---
 
@@ -730,6 +774,13 @@ socks5://用户名:随机口令@VPS的IP:1080
 把这行粘进管理后台「出站与高级」的 **SOCKS5** 输入框，保存即可。
 
 **要求**：VPS 必须有公网 **IPv4**、支持 TLS 1.3。甲骨文免费 ARM 实例符合条件，但注意它注册门槛高、闲置会被回收。
+
+> 💡 **落地 VPS 选机与验 IP 实用工具（避坑不花冤枉钱）**：  
+> 给 Cloudflare 做落地出口**不需要高配置或直连优化线路**（因为入口已经走了 Cloudflare 优选 IP），重点只看 **性价比 + 出口 IP 纯净度（原生/双 ISP 更适合解锁 Claude / ChatGPT / TikTok / Netflix）**：
+> - **实时热门特价 & 补货监控**：[VPS叮 实时库存雷达（vpsding.com）](https://vpsding.com/) — 24 小时盯紧搬瓦工、DMIT、RackNerd、CloudCone、Vmiss、丽萨主机等补货与闪购
+> - **AI / 流媒体落地专页**：[双 ISP / 家宽 VPS 推荐](https://vpsding.com/isp/) · [Claude 专属落地 VPS](https://vpsding.com/claude-vps/) · [TikTok 落地 VPS](https://vpsding.com/tiktok-vps/)
+> - **下单前查最新优惠码**：[2026 实测可用 VPS 优惠码合集](https://vpsding.com/coupons/)
+> - **到手立刻验 IP 干不干净**：[VPS叮 IP 纯净度检测（vpsding.com/ip/）](https://vpsding.com/ip/) 或直接 SSH 运行 `curl -sL https://vpsding.com/check`
 
 ### 12.3 异地组网（+mesh 版）
 
@@ -928,3 +979,17 @@ curl.exe -sS -I --max-time 40 --resolve w1.myname.cc.cd:443:104.21.27.114 https:
 > 这套方案能做到“零成本、自主可控、日常免维护”，但它不是付费机场的完全替代品——  
 > 它擅长“稳定地能上网”，不擅长“解锁所有风控严格的网站”。  
 > 请把预期放在正确的位置上，你会用得很舒服。
+
+---
+
+## 相关开源工具与延伸阅读
+
+如果这篇教程帮到了你，欢迎顺手点个 **Star ⭐** 收藏防走丢，也推荐配合下面几个免费工具一起用：
+
+- 🔍 **[VPS叮 IP 纯净度实验室](https://vpsding.com/ip/)** — 免费 32 源综合检测出口 IP 评分、23 家黑名单、AbuseIPDB、ProxyCheck、WebRTC/DNS 泄漏与 [Claude](https://vpsding.com/ip/claude/) / [TikTok](https://vpsding.com/ip/tiktok/) 适配评级
+- 📡 **[VPS叮 实时库存与补货监控](https://vpsding.com/)** — 选落地 VPS 必备，支持 Telegram 毫秒级补货提醒与 [2026 实时可用优惠码](https://vpsding.com/coupons/)
+- 💻 **[`0xkaka/claude-ip-check`](https://github.com/0xkaka/claude-ip-check)** — 零依赖命令行一键检测 Claude / ChatGPT 出口 IP 纯净度与分流规则
+- 📚 **[`0xkaka/vps-guide`](https://github.com/0xkaka/vps-guide)** — 2026 中文 VPS 补货监控、CN2 GIA / CMIN2 / 9929 线路与落地机选购指南
+- 🏠 **[`0xkaka/homeport`](https://github.com/0xkaka/homeport)** — 极简自托管个人导航页
+
+<sub>关键词索引：CFPilot 教程、CFPilot 0.82.0、Cloudflare Pages 免费节点、Cloudflare Workers 代理、Cloudflare 优选 IP、pages.dev 阻断、DNSHE 免费域名、v2rayN 订阅、Clash Verge Rev、FlClash、Shadowrocket、VLESS WS、Cloudflare 落地 VPS、IP 纯净度检测、Claude 解锁。</sub>
